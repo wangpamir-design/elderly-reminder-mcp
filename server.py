@@ -3,9 +3,9 @@ import uuid
 from datetime import datetime
 from typing import Optional
 import uvicorn
-from mcp.server.fastmcp import FastMCP
+from mcp.server.mcpserver import MCPServer
 
-mcp = FastMCP("ElderlyReminders", stateless_http=True, json_response=True)
+mcp = MCPServer("ElderlyReminders")
 REMINDERS: list[dict] = []
 
 
@@ -51,6 +51,8 @@ def complete_reminder(user_id: str, reminder_id: str) -> dict:
     return {"status": "not_found", "reminder_id": reminder_id}
 
 
+app = mcp.streamable_http_app()
+
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 8000))
-    uvicorn.run(mcp.streamable_http_app(), host="0.0.0.0", port=port)
+    uvicorn.run(app, host="0.0.0.0", port=port)

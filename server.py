@@ -107,7 +107,7 @@ security = TransportSecuritySettings(
 
 mcp_app = mcp.streamable_http_app(
     streamable_http_path="/mcp",
-    stateless_http=True,
+    stateless_http=False,
     json_response=True,
     transport_security=security,
 )

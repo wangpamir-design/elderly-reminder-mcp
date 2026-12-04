@@ -4,6 +4,7 @@ from datetime import datetime
 from typing import Optional
 import uvicorn
 from mcp.server.mcpserver import MCPServer
+from mcp.server.transport_security import TransportSecuritySettings
 
 mcp = MCPServer("ElderlyReminders")
 REMINDERS: list[dict] = []
@@ -51,7 +52,11 @@ def complete_reminder(user_id: str, reminder_id: str) -> dict:
     return {"status": "not_found", "reminder_id": reminder_id}
 
 
-app = mcp.streamable_http_app()
+security = TransportSecuritySettings(
+    enable_dns_rebinding_protection=False,
+)
+
+app = mcp.streamable_http_app(transport_security=security)
 
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 8000))

@@ -1,8 +1,10 @@
 import os
 import uuid
+from contextlib import asynccontextmanager
 from datetime import datetime
 from typing import Optional
 import uvicorn
+from fastapi import FastAPI
 from mcp.server.mcpserver import MCPServer
 from mcp.server.transport_security import TransportSecuritySettings
 
@@ -52,11 +54,31 @@ def complete_reminder(user_id: str, reminder_id: str) -> dict:
     return {"status": "not_found", "reminder_id": reminder_id}
 
 
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    async with mcp.session_manager.run():
+        yield
+
+
 security = TransportSecuritySettings(
     enable_dns_rebinding_protection=False,
 )
 
-app = mcp.streamable_http_app(transport_security=security)
+mcp_app = mcp.streamable_http_app(
+    streamable_http_path="/",
+    stateless_http=True,
+    json_response=True,
+    transport_security=security,
+)
+
+app = FastAPI(lifespan=lifespan)
+app.mount("/mcp", mcp_app)
+
+
+@app.get("/")
+def health():
+    return {"status": "ok"}
+
 
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 8000))

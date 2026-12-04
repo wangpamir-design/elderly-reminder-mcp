@@ -62,6 +62,12 @@ async def lifespan(app: FastAPI):
 
 security = TransportSecuritySettings(
     enable_dns_rebinding_protection=False,
+    allowed_hosts=[
+        "elderly-reminder-mcp.onrender.com",
+        "elderly-reminder-mcp.onrender.com:*",
+        "localhost",
+        "127.0.0.1",
+    ],
 )
 
 mcp_app = mcp.streamable_http_app(
